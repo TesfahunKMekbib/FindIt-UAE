@@ -1,5 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="transparent">#00000000</color>
+
+
+    <color name="uae_green">#007A33</color>
+    <color name="uae_red">#FF0000</color>
+    <color name="uae_black">#111111</color>
+
+
+    <color name="background_light">#F8FAF9</color>
+    <color name="background_dark">#191C1B</color>
+    <color name="surface_light">#FFFFFF</color>
+    <color name="surface_dark">#222624</color>
+
+
+    <color name="muted_gray">#8A8A8A</color>
+    <color name="border_gray">#E1E4E2</color>
+    <color name="ripple_gray">#20000000</color>
 </resources>
