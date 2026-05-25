@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_light"
+    android:padding="20dp">
+
+    <!-- Profile details and record history-->
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/profilePhoto"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:layout_marginTop="32dp"
+        android:background="@color/background_light"
+        android:src="@drawable/ic_profile"
+        app:shapeAppearanceOverlay="@style/CircleImage"
+        app:layout_constraintEnd_toEndOf="parent"
+      android:layout_centerHorizontal="true"/>
+
+    <TextView
+        android:id="@+id/profileName"
+        style="@style/DisplayTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="user's name"
+        android:layout_below="@id/profilePhoto"
+        android:layout_centerHorizontal="true"/>
+
+    <TextView
+        android:id="@+id/userEmail"
+        style="@style/MutedLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:hint="user.email@example.com"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_centerHorizontal="true"
+        android:layout_below="@id/profileName" />
+
+
+    <TextView
+        android:id="@+id/savedHistoryTitle"
+        style="@style/SubsectionText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="26dp"
+        android:text="My Saved Claims &amp; Reports"
+        android:layout_below="@+id/userEmail"
+        android:layout_centerHorizontal="true"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/savedHistroyView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        android:layout_below="@id/savedHistoryTitle" />
+
+</RelativeLayout>
