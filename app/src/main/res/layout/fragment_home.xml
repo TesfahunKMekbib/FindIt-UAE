@@ -8,7 +8,7 @@
     android:background="@color/background_light"
     android:padding="20dp">
 
-    <!-- Header: Welcome Greeting & Avatar -->
+    <!-- welcome -->
     <RelativeLayout
         android:id="@+id/headerLayout"
         android:layout_width="match_parent"
