@@ -12,6 +12,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.FindItUAE">
         <activity
+            android:name=".Details"
+            android:exported="false" />
+        <activity
+            android:name=".Report"
+            android:exported="false" />
+        <activity
             android:name=".SplashActivity"
             android:exported="false" />
         <activity
