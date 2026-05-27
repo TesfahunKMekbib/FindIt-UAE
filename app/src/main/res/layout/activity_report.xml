@@ -9,61 +9,54 @@
 
 
     <TextView
-        android:id="@+id/tvReportHeader"
+        android:id="@+id/reportHeaderTv"
         style="@style/DisplayTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentStart="true"
         android:layout_marginBottom="16dp"
         android:text="Report Item" />
 
     <!-- found or lost options toggle -->
-    <com.google.android.material.button.MaterialButtonToggleGroup
+    <LinearLayout
         android:id="@+id/reportTypeOptions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@id/tvReportHeader"
+        android:layout_below="@id/reportHeaderTv"
         android:layout_marginBottom="24dp"
-        app:singleSelection="true"
-        app:checkedButton="@+id/foundReportBtn"
-        app:selectionRequired="true">
+        android:orientation="horizontal">
 
-        <com.google.android.material.button.MaterialButton
+        <Button
             android:id="@+id/lostReportBtn"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/LostReportButtonStyle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="LOST"
-            android:textSize="12sp"
-            app:strokeColor="@color/uae_red"
-            android:textColor="@color/uae_red" />
+            android:layout_marginEnd="8dp"
+            android:text="LOST" />
 
-        <com.google.android.material.button.MaterialButton
+        <Button
             android:id="@+id/foundReportBtn"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/FoundReportButtonStyle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="FOUND"
-            android:textSize="12sp"
-            app:strokeColor="@color/uae_green"
-            android:textColor="@color/uae_green" />
-    </com.google.android.material.button.MaterialButtonToggleGroup>
+            android:layout_marginStart="8dp"
+            android:text="FOUND" />
+    </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@id/reportTypeOptions"
         android:fillViewport="true"
-        android:scrollbars="none">
+        android:scrollbars="vertical"
+        >
 
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <!-- Media/Add photo Dotted border trigger card -->
+            <!-- to add or capture a photo-->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardAddPhoto"
                 android:layout_width="match_parent"
@@ -93,7 +86,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="ADD PHOTO / CAPTURE IMAGE"
+                        android:text="ADD/CAPTURE PHOTO"
                         style="@style/MutedLabel"
                         android:textColor="@color/uae_green"
                         android:textStyle="bold" />
@@ -116,11 +109,12 @@
                 app:boxCornerRadiusBottomStart="14dp"
                 app:boxCornerRadiusBottomEnd="14dp">
 
-                <com.google.android.material.textfield.TextInputEditText
+                <EditText
                     android:id="@+id/etItemTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="text" />
+                    android:inputType="text"
+                    android:autofillHints="name" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Category Dropdown Field -->
@@ -155,7 +149,7 @@
                 android:layout_below="@id/categoryInputLayout"
                 android:layout_marginBottom="16dp"
                 android:hint="Location Found"
-                app:startIconDrawable="@android:drawable/ic_dialog_map"
+                app:startIconDrawable="@drawable/ic_location"
                 app:boxStrokeColor="@color/uae_green"
                 app:hintTextColor="@color/uae_green"
                 app:boxCornerRadiusTopStart="14dp"
@@ -163,23 +157,24 @@
                 app:boxCornerRadiusBottomStart="14dp"
                 app:boxCornerRadiusBottomEnd="14dp">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etLocation"
+                <EditText
+                    android:id="@+id/locationET"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="text" />
+                    android:inputType="text"
+                     />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Reported Date picker Mock Field -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/dateInputLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                style="@style/ThemeOverlay.Material3.AutoCompleteTextView.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@id/locationInputLayout"
                 android:layout_marginBottom="16dp"
                 android:hint="Report Date"
-                app:startIconDrawable="@android:drawable/ic_menu_my_calendar"
+                app:startIconDrawable="@drawable/ic_calendar"
                 app:boxStrokeColor="@color/uae_green"
                 app:hintTextColor="@color/uae_green"
                 app:boxCornerRadiusTopStart="14dp"
@@ -187,12 +182,13 @@
                 app:boxCornerRadiusBottomStart="14dp"
                 app:boxCornerRadiusBottomEnd="14dp">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etDate"
+                <EditText
+                    android:id="@+id/reportDate"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:inputType="date"
                     android:clickable="true"
-                    android:focusable="false" />
+                     />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Additional Detail input -->
@@ -203,7 +199,7 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@id/dateInputLayout"
                 android:layout_marginBottom="24dp"
-                android:hint="Extra details / Description (Optional)"
+                android:hint="Extra details or description (Optional)"
                 app:boxStrokeColor="@color/uae_green"
                 app:hintTextColor="@color/uae_green"
                 app:boxCornerRadiusTopStart="14dp"
@@ -211,18 +207,18 @@
                 app:boxCornerRadiusBottomStart="14dp"
                 app:boxCornerRadiusBottomEnd="14dp">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etDescription"
+                <EditText
+                    android:id="@+id/detailsDescriptionET"
                     android:layout_width="match_parent"
                     android:layout_height="100dp"
                     android:gravity="top|start"
-                    android:inputType="textMultiLine" />
+                    android:inputType="textMultiLine"
+                    android:autofillHints="none" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Submit Button representing Material 3 styling -->
-            <com.google.android.material.button.MaterialButton
+            <Button
                 android:id="@+id/btnSubmitReport"
-                style="@style/Widget.Material3.Button"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_below="@id/descriptionInputLayout"
@@ -230,7 +226,8 @@
                 android:text="Submit Report"
                 android:textSize="12sp"
                 android:letterSpacing="0.15"
-                app:backgroundTint="@color/uae_green" />
+                app:backgroundTint="@color/uae_green"
+                android:textColor="@color/white" />
         </RelativeLayout>
     </ScrollView>
 </RelativeLayout>
