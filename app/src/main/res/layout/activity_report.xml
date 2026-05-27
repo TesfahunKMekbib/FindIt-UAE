@@ -97,12 +97,12 @@
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/titleInputLayout"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                app:boxStrokeColor="@color/uae_green"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@id/cardAddPhoto"
                 android:layout_marginBottom="16dp"
                 android:hint="Item Name"
-                app:boxStrokeColor="@color/uae_green"
                 app:hintTextColor="@color/uae_green"
                 app:boxCornerRadiusTopStart="14dp"
                 app:boxCornerRadiusTopEnd="14dp"
@@ -114,7 +114,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="text"
-                    android:autofillHints="name" />
+                    />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Category Dropdown Field -->
@@ -150,6 +150,8 @@
                 android:layout_marginBottom="16dp"
                 android:hint="Location Found/Lost"
                 app:startIconDrawable="@drawable/ic_location"
+                app:endIconMode="custom"
+                app:endIconDrawable="@drawable/ic_pencile"
                 app:boxStrokeColor="@color/uae_green"
                 app:hintTextColor="@color/uae_green"
                 app:boxCornerRadiusTopStart="14dp"

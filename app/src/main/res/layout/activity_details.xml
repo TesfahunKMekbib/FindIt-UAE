@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -49,7 +48,7 @@
                         android:layout_marginStart="16dp"
                         android:layout_marginTop="16dp"
                         android:padding="0dp"
-                        app:icon="@android:drawable/ic_menu_revert"
+                        app:icon="@drawable/ic_back"
                         app:iconGravity="textStart"
                         app:iconPadding="0dp" />
 
@@ -66,14 +65,14 @@
                 </RelativeLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Title & Subtitle -->
+            <!-- titles/ names  -->
             <TextView
                 android:id="@+id/detailTitle"
                 style="@style/DisplayTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@id/cardHero"
-                android:text="Keys with Blue Chain" />
+                android:text="Item Name" />
 
             <TextView
                 android:id="@+id/detailCategory"
@@ -126,12 +125,12 @@
                             android:text="REPORTED BY" />
 
                         <TextView
-                            android:id="@+id/detailReporter"
+                            android:id="@+id/reporterName"
+                            style="@style/SubsectionText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="Sara Jamshed"
-                            style="@style/SubsectionText" />
+                            android:text="Reporter's Name" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -187,29 +186,29 @@
 
                 <ImageView
                     android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@android:drawable/ic_dialog_map"
+                    android:layout_height="match_parent"
+                    android:src="@drawable/ic_location"
                     app:tint="@color/uae_red" />
 
                 <TextView
                     android:id="@+id/detailLocation"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:layout_marginStart="8dp"
-                    android:text="Sharjah University, Hall 3"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Location "
                     android:textColor="@color/uae_black"
-                    android:textSize="14sp"
-                    android:fontFamily="sans-serif-medium" />
+                    android:textSize="14sp" />
             </LinearLayout>
 
-            <!-- Item Description -->
+            <!-- item details -->
             <TextView
                 android:id="@+id/tvDescriptionLabel"
                 style="@style/MutedLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_below="@id/layoutLocation"
-                android:text="DESCRIPTION / EXTRA DETAILS"
+                android:text="DESCRIPTION "
                 android:layout_marginBottom="6dp" />
 
             <TextView
@@ -217,7 +216,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@id/tvDescriptionLabel"
-                android:text="Found a bunch of keys with a blue plastic key chain and key tracker chip. Left at receptionist desk inside Hall 3."
+                android:text="Description goes here"
                 android:textColor="@color/uae_black"
                 android:textSize="14sp"
                 android:lineSpacingMultiplier="1.2"
@@ -254,6 +253,6 @@
             android:padding="0dp"
             app:icon="@android:drawable/ic_menu_more"
             app:iconGravity="textStart"
-            app:strokeColor="@color/border_gray"/>
+            app:strokeColor="@color/border_gray" />
     </LinearLayout>
 </RelativeLayout>

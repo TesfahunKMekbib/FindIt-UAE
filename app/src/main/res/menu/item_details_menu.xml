@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/action_claim"
+        android:title="Claim"
+        android:icon="@drawable/ic_found" />
+
+    <item
+        android:id="@+id/action_share"
+        android:title="Share"
+        android:icon="@android:drawable/ic_menu_share" />
+
+    <item
+        android:id="@+id/action_passed_to_owner"
+        android:title="Passed to Owner"
+        android:icon="@drawable/badge_verified" />
+
+</menu>

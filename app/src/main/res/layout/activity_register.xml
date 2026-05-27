@@ -43,6 +43,7 @@
                     style="@style/SubsectionText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
                     android:text="Join the FindIt UAE community"
                     android:textColor="@color/muted_gray" />
             </LinearLayout>
@@ -80,7 +81,7 @@
                         android:layout_height="wrap_content"
                         android:autofillHints="name"
                         android:background="@android:color/transparent"
-                        android:hint="Hamdan Zayed"
+                        android:hint="Full Name"
                         android:inputType="textPersonName"
                         android:padding="12dp"
                         android:textSize="14sp" />
@@ -120,7 +121,7 @@
                         android:layout_height="wrap_content"
                         android:autofillHints="emailAddress"
                         android:background="@android:color/transparent"
-                        android:hint="student@uaeu.ac.ae"
+                        android:hint="123@gmail.com"
                         android:inputType="textEmailAddress"
                         android:padding="12dp"
                         android:textSize="14sp" />

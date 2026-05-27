@@ -16,7 +16,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <!-- App Logo / Header -->
+            <!-- search icon-->
             <LinearLayout
                 android:id="@+id/loginHeader"
                 android:layout_width="match_parent"
@@ -31,6 +31,7 @@
                     android:layout_height="80dp"
                     android:src="@drawable/ic_search"
                     app:tint="@color/uae_green" />
+
 
                 <TextView
                     style="@style/DisplayTitle"
