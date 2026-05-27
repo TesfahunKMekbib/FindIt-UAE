@@ -148,7 +148,7 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@id/categoryInputLayout"
                 android:layout_marginBottom="16dp"
-                android:hint="Location Found"
+                android:hint="Location Found/Lost"
                 app:startIconDrawable="@drawable/ic_location"
                 app:boxStrokeColor="@color/uae_green"
                 app:hintTextColor="@color/uae_green"

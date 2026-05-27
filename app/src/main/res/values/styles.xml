@@ -55,4 +55,19 @@
         <item name="cornerSize">50%</item>
     </style>
 
+    <style name="ReportTypeButtonStyle"
+        parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/background_light</item>
+    </style>
+
+    <style name="LostReportButtonStyle" parent="ReportTypeButtonStyle">
+        <item name="android:textColor">@color/uae_red</item>
+        <item name="strokeColor">@color/uae_red</item>
+    </style>
+
+    <style name="FoundReportButtonStyle" parent="ReportTypeButtonStyle">
+        <item name="android:textColor">@color/uae_green</item>
+        <item name="strokeColor">@color/uae_green</item>
+    </style>
+
 </resources>
