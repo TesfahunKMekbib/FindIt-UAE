@@ -78,13 +78,40 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public boolean checkUser(String email, String password) {
         SQLiteDatabase db = this.getReadableDatabase();
-        String[] columns = {COLUMN_USER_ID};
         String selection = COLUMN_USER_EMAIL + " = ?" + " AND " + COLUMN_USER_PASSWORD + " = ?";
         String[] selectionArgs = {email, password};
-        Cursor cursor = db.query(TABLE_USERS, columns, selection, selectionArgs, null, null, null);
+        Cursor cursor = db.query(TABLE_USERS, null, selection, selectionArgs, null, null, null);
         int count = cursor.getCount();
         cursor.close();
         return count > 0;
+    }
+
+    public String getUserName(String email) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String[] columns = {COLUMN_USER_NAME};
+        String selection = COLUMN_USER_EMAIL + " = ?";
+        String[] selectionArgs = {email};
+        Cursor cursor = db.query(TABLE_USERS, columns, selection, selectionArgs, null, null, null);
+        String name = "";
+        if (cursor.moveToFirst()) {
+            name = cursor.getString(0);
+        }
+        cursor.close();
+        return name;
+    }
+
+    public String getUserPhone(String email) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String[] columns = {COLUMN_USER_PHONE};
+        String selection = COLUMN_USER_EMAIL + " = ?";
+        String[] selectionArgs = {email};
+        Cursor cursor = db.query(TABLE_USERS, columns, selection, selectionArgs, null, null, null);
+        String phone = "";
+        if (cursor.moveToFirst()) {
+            phone = cursor.getString(0);
+        }
+        cursor.close();
+        return phone;
     }
 
     // Report Operations
@@ -105,11 +132,26 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public Cursor getAllReports() {
         SQLiteDatabase db = this.getReadableDatabase();
-        return db.rawQuery("SELECT * FROM " + TABLE_REPORTS + " ORDER BY id DESC", null);
+        return db.rawQuery("SELECT * FROM " + TABLE_REPORTS + " ORDER BY " + COLUMN_REPORT_ID + " DESC", null);
     }
 
     public Cursor getReportsByType(String type) {
         SQLiteDatabase db = this.getReadableDatabase();
-        return db.rawQuery("SELECT * FROM " + TABLE_REPORTS + " WHERE " + COLUMN_REPORT_TYPE + " = ? ORDER BY id DESC", new String[]{type});
+        return db.rawQuery("SELECT * FROM " + TABLE_REPORTS + " WHERE " + COLUMN_REPORT_TYPE + " = ? ORDER BY " + COLUMN_REPORT_ID + " DESC", new String[]{type});
+    }
+
+    public Cursor getUserReports(String userEmail) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        return db.rawQuery("SELECT * FROM " + TABLE_REPORTS + " WHERE " + COLUMN_REPORT_USER_EMAIL + " = ? ORDER BY " + COLUMN_REPORT_ID + " DESC", new String[]{userEmail});
+    }
+
+    public boolean updateReportType(int reportId, String newType) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COLUMN_REPORT_TYPE, newType);
+        
+        int result = db.update(TABLE_REPORTS, values, COLUMN_REPORT_ID + " = ?", new String[]{String.valueOf(reportId)});
+        return result > 0;
     }
 }
+
