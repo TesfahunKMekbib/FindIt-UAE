@@ -1,64 +1,122 @@
 package group12.adu.ac.findituae;
 
+import android.database.Cursor;
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link ProfileFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
+
 public class ProfileFragment extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
-
-    public ProfileFragment() {
-        // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment ProfileFragment.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static ProfileFragment newInstance(String param1, String param2) {
-        ProfileFragment fragment = new ProfileFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
+    private RecyclerView profileHistoryRecyclerView;
+    private ReportAdapter adapter;
+    private ArrayList<ReportModel> userReports;
+    private DatabaseHelper dbHelper;
+    private TextView tvProfileName, tvProfileEmail;
+    private SessionManager sessionManager;
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
+    public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
+        setHasOptionsMenu(true);
     }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_profile, container, false);
+        View view = inflater.inflate(R.layout.fragment_profile, container, false);
+
+        dbHelper = new DatabaseHelper(getContext());
+        sessionManager = new SessionManager(getContext());
+        
+        profileHistoryRecyclerView = view.findViewById(R.id.savedHistroyView);
+        tvProfileName = view.findViewById(R.id.profileName);
+        tvProfileEmail = view.findViewById(R.id.userEmail);
+
+        // Get user info from session
+        String currentUserName = sessionManager.getUserName();
+        String currentUserEmail = sessionManager.getUserEmail(); 
+        
+        tvProfileEmail.setText(currentUserEmail);
+        tvProfileName.setText(currentUserName);
+
+        userReports = new ArrayList<>();
+        adapter = new ReportAdapter(getContext(), userReports);
+        profileHistoryRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        profileHistoryRecyclerView.setAdapter(adapter);
+
+        loadUserReports(currentUserEmail);
+
+        return view;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        String currentUserEmail = sessionManager.getUserEmail();
+        loadUserReports(currentUserEmail);
+    }
+
+    @Override
+    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+        inflater.inflate(R.menu.profile_menu, menu);
+        super.onCreateOptionsMenu(menu, inflater);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_logout) {
+            sessionManager.logoutUser();
+            android.content.Intent intent = new android.content.Intent(getActivity(), LoginActivity.class);
+            intent.setFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void loadUserReports(String email) {
+
+        userReports.clear();
+        Cursor cursor = dbHelper.getUserReports(email); 
+        if (cursor != null && cursor.moveToFirst()) {
+            int idIndex = cursor.getColumnIndexOrThrow("id");
+            int titleIndex = cursor.getColumnIndexOrThrow("title");
+            int categoryIndex = cursor.getColumnIndexOrThrow("category");
+            int locationIndex = cursor.getColumnIndexOrThrow("location");
+            int dateIndex = cursor.getColumnIndexOrThrow("date");
+            int descIndex = cursor.getColumnIndexOrThrow("description");
+            int typeIndex = cursor.getColumnIndexOrThrow("type");
+            int emailIndex = cursor.getColumnIndexOrThrow("user_email");
+
+            do {
+                ReportModel report = new ReportModel(
+                        cursor.getInt(idIndex),
+                        cursor.getString(titleIndex),
+                        cursor.getString(categoryIndex),
+                        cursor.getString(locationIndex),
+                        cursor.getString(dateIndex),
+                        cursor.getString(descIndex),
+                        cursor.getString(typeIndex),
+                        cursor.getString(emailIndex)
+                );
+                userReports.add(report);
+            } while (cursor.moveToNext());
+            cursor.close();
+        }
+        adapter.notifyDataSetChanged();
     }
 }
+
