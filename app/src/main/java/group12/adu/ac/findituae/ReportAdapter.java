@@ -26,17 +26,13 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
     @NonNull
     @Override
     public ReportViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        // We will use the fragment_found or fragment_lost style for items? 
-        // Actually, typically we have a separate item_card.xml. 
-        // Since we modified fragment_found to be a relative layout representing ONE item earlier, 
-        // let's assume we use a simplified version for the list items.
-        View view = LayoutInflater.from(context).inflate(R.layout.fragment_found, parent, false);
+        View view = LayoutInflater.from(context).inflate(R.layout.item_report, parent, false);
         return new ReportViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ReportViewHolder holder, int position) {
-        ReportModel report = reportList.get(position);
+        final ReportModel report = reportList.get(position);
 
         holder.tvTitle.setText(report.getTitle());
         holder.tvLocation.setText(report.getLocation());
@@ -44,10 +40,12 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
         holder.tvReporter.setText("BY " + report.getUserEmail());
         holder.statusBadge.setText(report.getType());
 
-        if (report.getType().equals("FOUND")) {
+        if ("FOUND".equals(report.getType())) {
             holder.statusBadge.setTextColor(context.getResources().getColor(R.color.uae_green));
-        } else {
+        } else if ("LOST".equals(report.getType())) {
             holder.statusBadge.setTextColor(context.getResources().getColor(R.color.uae_red));
+        } else if ("CLAIMED".equals(report.getType()) || "RETURNED".equals(report.getType())) {
+            holder.statusBadge.setTextColor(android.graphics.Color.GRAY);
         }
 
         // Set click listener to open details
@@ -55,6 +53,7 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(context, Details.class);
+                intent.putExtra("reportId", report.getId());
                 intent.putExtra("title", report.getTitle());
                 intent.putExtra("category", report.getCategory());
                 intent.putExtra("location", report.getLocation());
@@ -62,10 +61,19 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
                 intent.putExtra("description", report.getDescription());
                 intent.putExtra("type", report.getType());
                 intent.putExtra("reporter", report.getUserEmail());
+                intent.putExtra("latitude", report.getLatitude());
+                intent.putExtra("longitude", report.getLongitude());
                 context.startActivity(intent);
+
             }
         });
     }
+
+    public void filterList(ArrayList<ReportModel> filteredList) {
+        this.reportList = filteredList;
+        notifyDataSetChanged();
+    }
+
 
     @Override
     public int getItemCount() {
