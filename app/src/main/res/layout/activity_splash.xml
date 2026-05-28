@@ -21,7 +21,8 @@
         android:layout_width="200dp"
         android:layout_height="200dp"
         android:layout_centerInParent="true"
-        android:src="@drawable/SearchIcon" />
+        android:src="@drawable/search_icon" />
+
 
 </com.google.android.material.card.MaterialCardView>
     <TextView
@@ -33,7 +34,7 @@
         android:textColor="@color/uae_green"
         android:layout_marginTop="16dp"
         android:layout_below="@id/logoContainer"
-        android:style="@style/DisplayTitle"
+        style="@style/DisplayTitle"
         />
     <TextView
         android:id="@+id/mutedTxt"

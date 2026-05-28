@@ -16,14 +16,16 @@ public class LoginActivity extends AppCompatActivity {
     private Button btnLogin;
     private TextView tvGoToRegister;
     private DatabaseHelper dbHelper;
+    private SessionManager sessionManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        // Initialize database helper
+        // Initialize helpers
         dbHelper = new DatabaseHelper(this);
+        sessionManager = new SessionManager(this);
 
         // Link XML components
         etLoginEmail = findViewById(R.id.etLoginEmail);
@@ -40,9 +42,17 @@ public class LoginActivity extends AppCompatActivity {
 
                 if (email.isEmpty() || password.isEmpty()) {
                     Toast.makeText(LoginActivity.this, "Please fill all fields", Toast.LENGTH_SHORT).show();
+                } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                    Toast.makeText(LoginActivity.this, "Please enter a valid email", Toast.LENGTH_SHORT).show();
                 } else {
                     boolean isValid = dbHelper.checkUser(email, password);
                     if (isValid) {
+                        // Get user name from database
+                        String name = dbHelper.getUserName(email);
+                        
+                        // Create session
+                        sessionManager.createLoginSession(name, email);
+                        
                         Toast.makeText(LoginActivity.this, "Login Successful", Toast.LENGTH_SHORT).show();
                         Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                         startActivity(intent);
@@ -53,6 +63,7 @@ public class LoginActivity extends AppCompatActivity {
                 }
             }
         });
+
 
         // Go to Register screen
         tvGoToRegister.setOnClickListener(new View.OnClickListener() {

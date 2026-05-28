@@ -29,6 +29,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String COLUMN_REPORT_DESCRIPTION = "description";
     private static final String COLUMN_REPORT_TYPE = "type"; // LOST or FOUND
     private static final String COLUMN_REPORT_USER_EMAIL = "user_email";
+    private static final String COLUMN_REPORT_LATITUDE = "latitude";
+    private static final String COLUMN_REPORT_LONGITUDE = "longitude";
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -52,9 +54,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COLUMN_REPORT_DATE + " TEXT,"
                 + COLUMN_REPORT_DESCRIPTION + " TEXT,"
                 + COLUMN_REPORT_TYPE + " TEXT,"
-                + COLUMN_REPORT_USER_EMAIL + " TEXT" + ")";
+                + COLUMN_REPORT_USER_EMAIL + " TEXT,"
+                + COLUMN_REPORT_LATITUDE + " REAL,"
+                + COLUMN_REPORT_LONGITUDE + " REAL" + ")";
         db.execSQL(CREATE_REPORTS_TABLE);
     }
+
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
@@ -115,7 +120,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     // Report Operations
-    public boolean addReport(String title, String category, String location, String date, String description, String type, String userEmail) {
+    public boolean addReport(String title, String category, String location, String date, String description, String type, String userEmail, double latitude, double longitude) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(COLUMN_REPORT_TITLE, title);
@@ -125,10 +130,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COLUMN_REPORT_DESCRIPTION, description);
         values.put(COLUMN_REPORT_TYPE, type);
         values.put(COLUMN_REPORT_USER_EMAIL, userEmail);
+        values.put(COLUMN_REPORT_LATITUDE, latitude);
+        values.put(COLUMN_REPORT_LONGITUDE, longitude);
 
         long result = db.insert(TABLE_REPORTS, null, values);
         return result != -1;
     }
+
 
     public Cursor getAllReports() {
         SQLiteDatabase db = this.getReadableDatabase();

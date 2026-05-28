@@ -40,6 +40,10 @@ public class RegisterActivity extends AppCompatActivity {
 
                 if (name.isEmpty() || email.isEmpty() || phone.isEmpty() || password.isEmpty()) {
                     Toast.makeText(RegisterActivity.this, "Please fill all fields", Toast.LENGTH_SHORT).show();
+                } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                    Toast.makeText(RegisterActivity.this, "Please enter a valid email", Toast.LENGTH_SHORT).show();
+                } else if (password.length() < 6) {
+                    Toast.makeText(RegisterActivity.this, "Password must be at least 6 characters", Toast.LENGTH_SHORT).show();
                 } else {
                     boolean isSuccess = dbHelper.registerUser(name, email, phone, password);
                     if (isSuccess) {
@@ -50,6 +54,7 @@ public class RegisterActivity extends AppCompatActivity {
                     }
                 }
             }
+
         });
 
         tvGoToLogin.setOnClickListener(new View.OnClickListener() {

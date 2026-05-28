@@ -100,6 +100,8 @@ public class ProfileFragment extends Fragment {
             int descIndex = cursor.getColumnIndexOrThrow("description");
             int typeIndex = cursor.getColumnIndexOrThrow("type");
             int emailIndex = cursor.getColumnIndexOrThrow("user_email");
+            int latIndex = cursor.getColumnIndexOrThrow("latitude");
+            int lonIndex = cursor.getColumnIndexOrThrow("longitude");
 
             do {
                 ReportModel report = new ReportModel(
@@ -110,7 +112,9 @@ public class ProfileFragment extends Fragment {
                         cursor.getString(dateIndex),
                         cursor.getString(descIndex),
                         cursor.getString(typeIndex),
-                        cursor.getString(emailIndex)
+                        cursor.getString(emailIndex),
+                        cursor.getDouble(latIndex),
+                        cursor.getDouble(lonIndex)
                 );
                 userReports.add(report);
             } while (cursor.moveToNext());

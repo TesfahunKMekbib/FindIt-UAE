@@ -201,15 +201,36 @@
                     android:textSize="14sp" />
             </LinearLayout>
 
+            <!-- Map View Container -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardMap"
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:layout_below="@id/layoutLocation"
+                android:layout_marginBottom="20dp"
+                android:visibility="gone"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/border_gray"
+                app:strokeWidth="1dp">
+
+                <fragment
+                    android:id="@+id/detailMap"
+                    android:name="com.google.android.gms.maps.SupportMapFragment"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </com.google.android.material.card.MaterialCardView>
+
             <!-- item details -->
             <TextView
                 android:id="@+id/tvDescriptionLabel"
                 style="@style/MutedLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_below="@id/layoutLocation"
+                android:layout_below="@id/cardMap"
                 android:text="DESCRIPTION "
                 android:layout_marginBottom="6dp" />
+
 
             <TextView
                 android:id="@+id/detailDescription"

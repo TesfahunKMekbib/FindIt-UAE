@@ -1,5 +1,6 @@
 package group12.adu.ac.findituae;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -8,15 +9,22 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.textfield.TextInputLayout;
 
 public class Report extends AppCompatActivity {
 
     private Button btnTypeLost, btnTypeFound, btnSubmitReport;
     private EditText etItemTitle, etLocation, etDate, etDescription;
+    private TextInputLayout locationInputLayout;
     private AutoCompleteTextView autoCompleteCategory;
     private String selectedType = "FOUND"; // Default
     private DatabaseHelper dbHelper;
+    private SessionManager sessionManager;
+    private double selectedLatitude = 0.0;
+    private double selectedLongitude = 0.0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -24,6 +32,7 @@ public class Report extends AppCompatActivity {
         setContentView(R.layout.activity_report);
 
         dbHelper = new DatabaseHelper(this);
+        sessionManager = new SessionManager(this);
 
         // Link components
         btnTypeLost = findViewById(R.id.lostReportBtn);
@@ -34,17 +43,33 @@ public class Report extends AppCompatActivity {
         etDate = findViewById(R.id.reportDate);
         etDescription = findViewById(R.id.detailsDescriptionET);
         autoCompleteCategory = findViewById(R.id.autoCompleteCategory);
+        locationInputLayout = findViewById(R.id.locationInputLayout);
+
+        // Map picker icon click
+        locationInputLayout.setEndIconOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(Report.this, MapPickerActivity.class);
+                startActivityForResult(intent, 100);
+            }
+        });
+
+
 
         // Setup Category Dropdown
         String[] categories = {"Electronics", "Pets", "Documents", "Personal Items", "Others"};
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, categories);
         autoCompleteCategory.setAdapter(adapter);
 
+        // Set default UI state
+        updateToggleUI("FOUND");
+
         // Handle Type Selection
         btnTypeLost.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 selectedType = "LOST";
+                updateToggleUI(selectedType);
                 Toast.makeText(Report.this, "Type set to LOST", Toast.LENGTH_SHORT).show();
             }
         });
@@ -53,9 +78,11 @@ public class Report extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 selectedType = "FOUND";
+                updateToggleUI(selectedType);
                 Toast.makeText(Report.this, "Type set to FOUND", Toast.LENGTH_SHORT).show();
             }
         });
+
 
         // Handle Submit
         btnSubmitReport.setOnClickListener(new View.OnClickListener() {
@@ -70,7 +97,8 @@ public class Report extends AppCompatActivity {
                 if (title.isEmpty() || category.isEmpty() || location.isEmpty()) {
                     Toast.makeText(Report.this, "Please fill required fields", Toast.LENGTH_SHORT).show();
                 } else {
-                    boolean success = dbHelper.addReport(title, category, location, date, description, selectedType, "user@test.com");
+                    String userEmail = sessionManager.getUserEmail();
+                    boolean success = dbHelper.addReport(title, category, location, date, description, selectedType, userEmail, selectedLatitude, selectedLongitude);
                     if (success) {
                         Toast.makeText(Report.this, "Report Submitted Successfully", Toast.LENGTH_SHORT).show();
                         finish();
@@ -80,5 +108,26 @@ public class Report extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 100 && resultCode == RESULT_OK && data != null) {
+            selectedLatitude = data.getDoubleExtra("latitude", 0.0);
+            selectedLongitude = data.getDoubleExtra("longitude", 0.0);
+            etLocation.setText("Map Location Selected");
+        }
+    }
+
+
+    private void updateToggleUI(String type) {
+        if ("LOST".equals(type)) {
+            btnTypeLost.setAlpha(1.0f);
+            btnTypeFound.setAlpha(0.4f);
+        } else {
+            btnTypeFound.setAlpha(1.0f);
+            btnTypeLost.setAlpha(0.4f);
+        }
     }
 }

@@ -9,8 +9,10 @@ public class ReportModel {
     private String description;
     private String type;
     private String userEmail;
+    private double latitude;
+    private double longitude;
 
-    public ReportModel(int id, String title, String category, String location, String date, String description, String type, String userEmail) {
+    public ReportModel(int id, String title, String category, String location, String date, String description, String type, String userEmail, double latitude, double longitude) {
         this.id = id;
         this.title = title;
         this.category = category;
@@ -19,6 +21,8 @@ public class ReportModel {
         this.description = description;
         this.type = type;
         this.userEmail = userEmail;
+        this.latitude = latitude;
+        this.longitude = longitude;
     }
 
     public int getId() { return id; }
@@ -29,4 +33,6 @@ public class ReportModel {
     public String getDescription() { return description; }
     public String getType() { return type; }
     public String getUserEmail() { return userEmail; }
+    public double getLatitude() { return latitude; }
+    public double getLongitude() { return longitude; }
 }

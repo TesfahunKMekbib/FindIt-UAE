@@ -1,64 +1,150 @@
 package group12.adu.ac.findituae;
 
+import android.database.Cursor;
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.TextView;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link HomeFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
+
 public class HomeFragment extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
-
-    public HomeFragment() {
-        // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment HomeFragment.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static HomeFragment newInstance(String param1, String param2) {
-        HomeFragment fragment = new HomeFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
-    }
+    private RecyclerView recentRecyclerView;
+    private ReportAdapter adapter;
+    private ArrayList<ReportModel> recentList;
+    private ArrayList<ReportModel> allRecentItems; // Original list for filtering
+    private DatabaseHelper dbHelper;
+    private TextView tvLostCount, tvFoundCount, tvUserName, tvClaimedCount;
+    private EditText searchEditText;
+    private SessionManager sessionManager;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_home, container, false);
+        View view = inflater.inflate(R.layout.fragment_home, container, false);
+
+        dbHelper = new DatabaseHelper(getContext());
+        sessionManager = new SessionManager(getContext());
+        
+        recentRecyclerView = view.findViewById(R.id.recentRecyclerView);
+        tvLostCount = view.findViewById(R.id.numberOfLostItems);
+        tvFoundCount = view.findViewById(R.id.numberOfFoundItems);
+        tvClaimedCount = view.findViewById(R.id.numberOfClaimedItems);
+        tvUserName = view.findViewById(R.id.userName);
+        searchEditText = view.findViewById(R.id.searchEditText);
+        
+        tvUserName.setText(sessionManager.getUserName());
+
+        recentList = new ArrayList<>();
+        allRecentItems = new ArrayList<>();
+        adapter = new ReportAdapter(getContext(), recentList);
+        recentRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        recentRecyclerView.setAdapter(adapter);
+
+        loadData();
+
+        // Search filtering logic
+        searchEditText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                filter(s.toString());
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+
+        return view;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        loadData(); // Refresh data when fragment becomes visible again
+    }
+
+    private void filter(String text) {
+        ArrayList<ReportModel> filteredList = new ArrayList<>();
+        if (text.isEmpty()) {
+            filteredList.addAll(allRecentItems);
+        } else {
+            for (ReportModel item : allRecentItems) {
+                if (item.getTitle().toLowerCase().contains(text.toLowerCase())) {
+                    filteredList.add(item);
+                }
+            }
+        }
+        adapter.filterList(filteredList);
+    }
+
+    private void loadData() {
+        recentList.clear();
+        allRecentItems.clear();
+        Cursor cursor = dbHelper.getAllReports();
+        
+        int lostCount = 0;
+        int foundCount = 0;
+        int claimedCount = 0;
+
+        if (cursor != null && cursor.moveToFirst()) {
+            int idIndex = cursor.getColumnIndexOrThrow("id");
+            int titleIndex = cursor.getColumnIndexOrThrow("title");
+            int categoryIndex = cursor.getColumnIndexOrThrow("category");
+            int locationIndex = cursor.getColumnIndexOrThrow("location");
+            int dateIndex = cursor.getColumnIndexOrThrow("date");
+            int descIndex = cursor.getColumnIndexOrThrow("description");
+            int typeIndex = cursor.getColumnIndexOrThrow("type");
+            int emailIndex = cursor.getColumnIndexOrThrow("user_email");
+            int latIndex = cursor.getColumnIndexOrThrow("latitude");
+            int lonIndex = cursor.getColumnIndexOrThrow("longitude");
+
+            do {
+                ReportModel report = new ReportModel(
+                        cursor.getInt(idIndex),
+                        cursor.getString(titleIndex),
+                        cursor.getString(categoryIndex),
+                        cursor.getString(locationIndex),
+                        cursor.getString(dateIndex),
+                        cursor.getString(descIndex),
+                        cursor.getString(typeIndex),
+                        cursor.getString(emailIndex),
+                        cursor.getDouble(latIndex),
+                        cursor.getDouble(lonIndex)
+                );
+                
+                if (recentList.size() < 5) {
+                    recentList.add(report);
+                    allRecentItems.add(report);
+                }
+                
+                if ("LOST".equals(report.getType())) {
+                    lostCount++;
+                } else if ("FOUND".equals(report.getType())) {
+                    foundCount++;
+                } else if ("CLAIMED".equals(report.getType())) {
+                    claimedCount++;
+                }
+            } while (cursor.moveToNext());
+            cursor.close();
+        }
+        
+        adapter.notifyDataSetChanged();
+        
+        tvLostCount.setText(String.valueOf(lostCount));
+        tvFoundCount.setText(String.valueOf(foundCount));
+        tvClaimedCount.setText(String.valueOf(claimedCount));
     }
 }
+

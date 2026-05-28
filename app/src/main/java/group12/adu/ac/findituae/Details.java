@@ -1,24 +1,171 @@
 package group12.adu.ac.findituae;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.MenuItem;
+import android.view.View;
+import android.widget.PopupMenu;
+import android.widget.TextView;
+import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
-public class Details extends AppCompatActivity {
+import com.google.android.gms.maps.CameraUpdateFactory;
+import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.OnMapReadyCallback;
+import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.MarkerOptions;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
+
+public class Details extends AppCompatActivity implements OnMapReadyCallback {
+
+    private TextView detailTitle, detailCategory, detailLocation, detailDate, detailDescription, detailStatusBadge, reporterName;
+    private MaterialButton btnBack, btnCall, btnActionMenu;
+    private DatabaseHelper dbHelper;
+    private int currentReportId = -1;
+    private MaterialCardView cardMap;
+    private double latitude = 0.0;
+    private double longitude = 0.0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_details);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
+
+        dbHelper = new DatabaseHelper(this);
+
+        // Initialize UI components
+        detailTitle = findViewById(R.id.detailTitle);
+        detailCategory = findViewById(R.id.detailCategory);
+        detailLocation = findViewById(R.id.detailLocation);
+        detailDate = findViewById(R.id.detailDate);
+        detailDescription = findViewById(R.id.detailDescription);
+        detailStatusBadge = findViewById(R.id.detailStatusBadge);
+        reporterName = findViewById(R.id.reporterName);
+        cardMap = findViewById(R.id.cardMap);
+
+        btnBack = findViewById(R.id.btnBack);
+        btnCall = findViewById(R.id.btnCall);
+        btnActionMenu = findViewById(R.id.btnActionMenu);
+
+        // Get data from Intent
+        final Intent intent = getIntent();
+        if (intent != null) {
+            currentReportId = intent.getIntExtra("reportId", -1);
+            detailTitle.setText(intent.getStringExtra("title"));
+            detailCategory.setText(intent.getStringExtra("category"));
+            detailLocation.setText(intent.getStringExtra("location"));
+            detailDate.setText(intent.getStringExtra("date"));
+            detailDescription.setText(intent.getStringExtra("description"));
+            detailStatusBadge.setText(intent.getStringExtra("type"));
+            reporterName.setText(intent.getStringExtra("reporter"));
+            latitude = intent.getDoubleExtra("latitude", 0.0);
+            longitude = intent.getDoubleExtra("longitude", 0.0);
+
+            // Show map if coordinates are valid
+            if (latitude != 0.0 && longitude != 0.0) {
+                cardMap.setVisibility(View.VISIBLE);
+                SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager()
+                        .findFragmentById(R.id.detailMap);
+                if (mapFragment != null) {
+                    mapFragment.getMapAsync(this);
+                }
+            }
+
+            // Set badge color based on type
+            updateStatusUI(intent.getStringExtra("type"));
+        }
+
+
+
+        // Back button click
+        btnBack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
         });
+
+        // Call button click
+        btnCall.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (intent != null) {
+                    String email = intent.getStringExtra("reporter");
+                    String phone = dbHelper.getUserPhone(email);
+                    if (!phone.isEmpty()) {
+                        Intent callIntent = new Intent(Intent.ACTION_DIAL);
+                        callIntent.setData(android.net.Uri.parse("tel:" + phone));
+                        startActivity(callIntent);
+                    } else {
+                        Toast.makeText(Details.this, "Reporter phone not found", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            }
+        });
+
+
+        // Action menu click
+        btnActionMenu.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showActionMenu(v);
+            }
+        });
+    }
+
+    private void showActionMenu(View v) {
+        PopupMenu popupMenu = new PopupMenu(this, v);
+        popupMenu.getMenuInflater().inflate(R.menu.item_details_menu, popupMenu.getMenu());
+        popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(MenuItem item) {
+                int id = item.getItemId();
+                if (id == R.id.action_claim) {
+                    if (currentReportId != -1) {
+                        dbHelper.updateReportType(currentReportId, "CLAIMED");
+                        detailStatusBadge.setText("CLAIMED");
+                        detailStatusBadge.setBackgroundColor(getResources().getColor(R.color.uae_black));
+                        Toast.makeText(Details.this, "Item claimed!", Toast.LENGTH_SHORT).show();
+                    }
+                    return true;
+                } else if (id == R.id.action_share) {
+                    Toast.makeText(Details.this, "Sharing...", Toast.LENGTH_SHORT).show();
+                    return true;
+                } else if (id == R.id.action_passed_to_owner) {
+                    if (currentReportId != -1) {
+                        dbHelper.updateReportType(currentReportId, "RETURNED");
+                        detailStatusBadge.setText("RETURNED");
+                        detailStatusBadge.setBackgroundColor(getResources().getColor(R.color.uae_green));
+                        Toast.makeText(Details.this, "Marked as returned", Toast.LENGTH_SHORT).show();
+                    }
+                    return true;
+                }
+                return false;
+            }
+        });
+        popupMenu.show();
+    }
+
+    @Override
+    public void onMapReady(@NonNull GoogleMap googleMap) {
+        LatLng location = new LatLng(latitude, longitude);
+        googleMap.addMarker(new MarkerOptions().position(location).title("Item Location"));
+        googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(location, 15));
+    }
+
+    private void updateStatusUI(String type) {
+
+        detailStatusBadge.setText(type);
+        if ("FOUND".equals(type)) {
+            detailStatusBadge.setBackgroundColor(getResources().getColor(R.color.uae_green));
+        } else if ("LOST".equals(type)) {
+            detailStatusBadge.setBackgroundColor(getResources().getColor(R.color.uae_red));
+        } else {
+            detailStatusBadge.setBackgroundColor(getResources().getColor(R.color.uae_black));
+        }
     }
 }
