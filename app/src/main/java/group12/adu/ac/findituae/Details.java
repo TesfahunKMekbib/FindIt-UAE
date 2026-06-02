@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -25,6 +26,7 @@ public class Details extends AppCompatActivity implements OnMapReadyCallback {
     private TextView detailTitle, detailCategory, detailLocation, detailDate, detailDescription, detailStatusBadge, reporterName;
     private MaterialButton btnBack, btnCall, btnActionMenu;
     private DatabaseHelper dbHelper;
+    private SessionManager sessionManager;
     private int currentReportId = -1;
     private MaterialCardView cardMap;
     private double latitude = 0.0;
@@ -46,10 +48,12 @@ public class Details extends AppCompatActivity implements OnMapReadyCallback {
         detailStatusBadge = findViewById(R.id.detailStatusBadge);
         reporterName = findViewById(R.id.reporterName);
         cardMap = findViewById(R.id.cardMap);
+        ImageView detailImage = findViewById(R.id.detailImage);
 
         btnBack = findViewById(R.id.btnBack);
         btnCall = findViewById(R.id.btnCall);
         btnActionMenu = findViewById(R.id.btnActionMenu);
+        sessionManager = new SessionManager(this);
 
         // Get data from Intent
         final Intent intent = getIntent();
@@ -61,9 +65,21 @@ public class Details extends AppCompatActivity implements OnMapReadyCallback {
             detailDate.setText(intent.getStringExtra("date"));
             detailDescription.setText(intent.getStringExtra("description"));
             detailStatusBadge.setText(intent.getStringExtra("type"));
-            reporterName.setText(intent.getStringExtra("reporter"));
+            reporterName.setText(intent.getStringExtra("reporterName"));
             latitude = intent.getDoubleExtra("latitude", 0.0);
             longitude = intent.getDoubleExtra("longitude", 0.0);
+            String reporterEmail = intent.getStringExtra("reporter");
+
+            // Hide Call button if it's the current user's report
+            if (sessionManager.getUserEmail().equals(reporterEmail)) {
+                btnCall.setVisibility(View.GONE);
+            }
+
+            // Show image if available
+            String imagePath = intent.getStringExtra("imagePath");
+            if (imagePath != null && !imagePath.isEmpty()) {
+                detailImage.setImageURI(android.net.Uri.parse(imagePath));
+            }
 
             // Show map if coordinates are valid
             if (latitude != 0.0 && longitude != 0.0) {
@@ -133,7 +149,7 @@ public class Details extends AppCompatActivity implements OnMapReadyCallback {
                     }
                     return true;
                 } else if (id == R.id.action_share) {
-                    Toast.makeText(Details.this, "Sharing...", Toast.LENGTH_SHORT).show();
+                    shareItem();
                     return true;
                 } else if (id == R.id.action_passed_to_owner) {
                     if (currentReportId != -1) {
@@ -148,6 +164,18 @@ public class Details extends AppCompatActivity implements OnMapReadyCallback {
             }
         });
         popupMenu.show();
+    }
+
+    private void shareItem() {
+        String shareBody = "Check out this item on FindIt UAE: " + detailTitle.getText().toString() +
+                "\nCategory: " + detailCategory.getText().toString() +
+                "\nLocation: " + detailLocation.getText().toString() +
+                "\nDate: " + detailDate.getText().toString();
+        Intent sharingIntent = new Intent(android.content.Intent.ACTION_SEND);
+        sharingIntent.setType("text/plain");
+        sharingIntent.putExtra(android.content.Intent.EXTRA_SUBJECT, "Item Found/Lost in UAE");
+        sharingIntent.putExtra(android.content.Intent.EXTRA_TEXT, shareBody);
+        startActivity(Intent.createChooser(sharingIntent, "Share via"));
     }
 
     @Override

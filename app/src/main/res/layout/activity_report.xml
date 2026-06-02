@@ -77,19 +77,34 @@
                     android:gravity="center">
 
                     <ImageView
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
-                        android:src="@android:drawable/ic_menu_camera"
-                        app:tint="@color/uae_green" />
+                        android:id="@+id/ivSelectedPhoto"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="ADD/CAPTURE PHOTO"
-                        style="@style/MutedLabel"
-                        android:textColor="@color/uae_green"
-                        android:textStyle="bold" />
+                    <LinearLayout
+                        android:id="@+id/photoPlaceholder"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:gravity="center">
+
+                        <ImageView
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:src="@android:drawable/ic_menu_camera"
+                            app:tint="@color/uae_green" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="ADD/CAPTURE PHOTO"
+                            style="@style/MutedLabel"
+                            android:textColor="@color/uae_green"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -149,9 +164,9 @@
                 android:layout_below="@id/categoryInputLayout"
                 android:layout_marginBottom="16dp"
                 android:hint="Location Found/Lost"
-                app:startIconDrawable="@drawable/ic_location"
+                app:startIconDrawable="@drawable/ic_pencile"
                 app:endIconMode="custom"
-                app:endIconDrawable="@drawable/ic_pencile"
+                app:endIconDrawable="@drawable/ic_location"
                 app:boxStrokeColor="@color/uae_green"
                 app:hintTextColor="@color/uae_green"
                 app:boxCornerRadiusTopStart="14dp"
@@ -175,7 +190,7 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@id/locationInputLayout"
                 android:layout_marginBottom="16dp"
-                android:hint="Report Date"
+                android:hint="Report Date (DD/MM/YYYY)"
                 app:startIconDrawable="@drawable/ic_calendar"
                 app:boxStrokeColor="@color/uae_green"
                 app:hintTextColor="@color/uae_green"
@@ -188,8 +203,9 @@
                     android:id="@+id/reportDate"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="date"
+                    android:inputType="none"
                     android:clickable="true"
+                    android:focusable="false"
                      />
             </com.google.android.material.textfield.TextInputLayout>
 

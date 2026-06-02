@@ -37,7 +37,7 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
         holder.tvTitle.setText(report.getTitle());
         holder.tvLocation.setText(report.getLocation());
         holder.tvTime.setText(report.getDate());
-        holder.tvReporter.setText("BY " + report.getUserEmail());
+        holder.tvReporter.setText("BY " + report.getUserName());
         holder.statusBadge.setText(report.getType());
 
         if ("FOUND".equals(report.getType())) {
@@ -61,6 +61,8 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
                 intent.putExtra("description", report.getDescription());
                 intent.putExtra("type", report.getType());
                 intent.putExtra("reporter", report.getUserEmail());
+                intent.putExtra("reporterName", report.getUserName());
+                intent.putExtra("imagePath", report.getImagePath());
                 intent.putExtra("latitude", report.getLatitude());
                 intent.putExtra("longitude", report.getLongitude());
                 context.startActivity(intent);

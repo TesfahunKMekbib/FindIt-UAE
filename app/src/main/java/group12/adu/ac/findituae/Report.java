@@ -1,18 +1,32 @@
 package group12.adu.ac.findituae;
 
+import android.app.DatePickerDialog;
+import android.content.ContentValues;
 import android.content.Intent;
+import android.location.Address;
+import android.location.Geocoder;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
+import android.widget.DatePicker;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.textfield.TextInputLayout;
+
+import java.io.IOException;
+import java.util.Calendar;
+import java.util.List;
+import java.util.Locale;
 
 public class Report extends AppCompatActivity {
 
@@ -20,11 +34,18 @@ public class Report extends AppCompatActivity {
     private EditText etItemTitle, etLocation, etDate, etDescription;
     private TextInputLayout locationInputLayout;
     private AutoCompleteTextView autoCompleteCategory;
+    private ImageView ivSelectedPhoto;
+    private View photoPlaceholder;
     private String selectedType = "FOUND"; // Default
     private DatabaseHelper dbHelper;
     private SessionManager sessionManager;
+    private String selectedImageUri = null;
     private double selectedLatitude = 0.0;
     private double selectedLongitude = 0.0;
+
+    private static final int PICK_IMAGE_REQUEST = 200;
+    private static final int CAPTURE_IMAGE_REQUEST = 300;
+    private Uri cameraImageUri;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,6 +65,17 @@ public class Report extends AppCompatActivity {
         etDescription = findViewById(R.id.detailsDescriptionET);
         autoCompleteCategory = findViewById(R.id.autoCompleteCategory);
         locationInputLayout = findViewById(R.id.locationInputLayout);
+        View cardAddPhoto = findViewById(R.id.cardAddPhoto);
+        ivSelectedPhoto = findViewById(R.id.ivSelectedPhoto);
+        photoPlaceholder = findViewById(R.id.photoPlaceholder);
+
+        // Photo upload click
+        cardAddPhoto.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showPhotoOptionsDialog();
+            }
+        });
 
         // Map picker icon click
         locationInputLayout.setEndIconOnClickListener(new View.OnClickListener() {
@@ -54,7 +86,13 @@ public class Report extends AppCompatActivity {
             }
         });
 
-
+        // Date picker logic
+        etDate.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showDatePickerDialog();
+            }
+        });
 
         // Setup Category Dropdown
         String[] categories = {"Electronics", "Pets", "Documents", "Personal Items", "Others"};
@@ -70,7 +108,6 @@ public class Report extends AppCompatActivity {
             public void onClick(View v) {
                 selectedType = "LOST";
                 updateToggleUI(selectedType);
-                Toast.makeText(Report.this, "Type set to LOST", Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -79,7 +116,6 @@ public class Report extends AppCompatActivity {
             public void onClick(View v) {
                 selectedType = "FOUND";
                 updateToggleUI(selectedType);
-                Toast.makeText(Report.this, "Type set to FOUND", Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -94,11 +130,12 @@ public class Report extends AppCompatActivity {
                 String date = etDate.getText().toString().trim();
                 String description = etDescription.getText().toString().trim();
 
-                if (title.isEmpty() || category.isEmpty() || location.isEmpty()) {
+                if (title.isEmpty() || category.isEmpty() || location.isEmpty() || date.isEmpty()) {
                     Toast.makeText(Report.this, "Please fill required fields", Toast.LENGTH_SHORT).show();
                 } else {
                     String userEmail = sessionManager.getUserEmail();
-                    boolean success = dbHelper.addReport(title, category, location, date, description, selectedType, userEmail, selectedLatitude, selectedLongitude);
+                    String userName = sessionManager.getUserName();
+                    boolean success = dbHelper.addReport(title, category, location, date, description, selectedType, userEmail, userName, selectedImageUri, selectedLatitude, selectedLongitude);
                     if (success) {
                         Toast.makeText(Report.this, "Report Submitted Successfully", Toast.LENGTH_SHORT).show();
                         finish();
@@ -110,14 +147,94 @@ public class Report extends AppCompatActivity {
         });
     }
 
+    private void showPhotoOptionsDialog() {
+        String[] options = {"Take Photo", "Choose from Gallery"};
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Add Photo");
+        builder.setItems(options, (dialog, which) -> {
+            if (which == 0) {
+                openCamera();
+            } else {
+                openGallery();
+            }
+        });
+        builder.show();
+    }
+
+    private void openCamera() {
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.Images.Media.TITLE, "New Picture");
+        values.put(MediaStore.Images.Media.DESCRIPTION, "From Camera");
+        cameraImageUri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+
+        Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+        intent.putExtra(MediaStore.EXTRA_OUTPUT, cameraImageUri);
+        startActivityForResult(intent, CAPTURE_IMAGE_REQUEST);
+    }
+
+    private void openGallery() {
+        Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+        startActivityForResult(intent, PICK_IMAGE_REQUEST);
+    }
+
+    private void showDatePickerDialog() {
+        final Calendar c = Calendar.getInstance();
+        int year = c.get(Calendar.YEAR);
+        int month = c.get(Calendar.MONTH);
+        int day = c.get(Calendar.DAY_OF_MONTH);
+
+        DatePickerDialog datePickerDialog = new DatePickerDialog(this,
+                new DatePickerDialog.OnDateSetListener() {
+                    @Override
+                    public void onDateSet(DatePicker view, int year, int monthOfYear, int dayOfMonth) {
+                        String selectedDate = dayOfMonth + "/" + (monthOfYear + 1) + "/" + year;
+                        etDate.setText(selectedDate);
+                    }
+                }, year, month, day);
+        
+        // Restrict to not in the future
+        datePickerDialog.getDatePicker().setMaxDate(System.currentTimeMillis());
+        datePickerDialog.show();
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == 100 && resultCode == RESULT_OK && data != null) {
             selectedLatitude = data.getDoubleExtra("latitude", 0.0);
             selectedLongitude = data.getDoubleExtra("longitude", 0.0);
-            etLocation.setText("Map Location Selected");
+            
+            // Try to get address name
+            Geocoder geocoder = new Geocoder(this, Locale.getDefault());
+            try {
+                List<Address> addresses = geocoder.getFromLocation(selectedLatitude, selectedLongitude, 1);
+                if (addresses != null && !addresses.isEmpty()) {
+                    String address = addresses.get(0).getAddressLine(0);
+                    etLocation.setText(address);
+                } else {
+                    etLocation.setText(selectedLatitude + ", " + selectedLongitude);
+                }
+            } catch (IOException e) {
+                etLocation.setText(selectedLatitude + ", " + selectedLongitude);
+            }
+        } else if (requestCode == PICK_IMAGE_REQUEST && resultCode == RESULT_OK && data != null) {
+            Uri imageUri = data.getData();
+            if (imageUri != null) {
+                selectedImageUri = imageUri.toString();
+                displaySelectedImage(imageUri);
+            }
+        } else if (requestCode == CAPTURE_IMAGE_REQUEST && resultCode == RESULT_OK) {
+            if (cameraImageUri != null) {
+                selectedImageUri = cameraImageUri.toString();
+                displaySelectedImage(cameraImageUri);
+            }
         }
+    }
+
+    private void displaySelectedImage(Uri uri) {
+        ivSelectedPhoto.setImageURI(uri);
+        ivSelectedPhoto.setVisibility(View.VISIBLE);
+        photoPlaceholder.setVisibility(View.GONE);
     }
 
 

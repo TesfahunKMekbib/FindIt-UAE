@@ -24,7 +24,7 @@ public class ProfileFragment extends Fragment {
     private ReportAdapter adapter;
     private ArrayList<ReportModel> userReports;
     private DatabaseHelper dbHelper;
-    private TextView tvProfileName, tvProfileEmail;
+    private TextView tvProfileName, tvProfileEmail, tvEmptyMessage;
     private SessionManager sessionManager;
 
     @Override
@@ -44,6 +44,7 @@ public class ProfileFragment extends Fragment {
         profileHistoryRecyclerView = view.findViewById(R.id.savedHistroyView);
         tvProfileName = view.findViewById(R.id.profileName);
         tvProfileEmail = view.findViewById(R.id.userEmail);
+        tvEmptyMessage = view.findViewById(R.id.tvEmptyMessage);
 
         // Get user info from session
         String currentUserName = sessionManager.getUserName();
@@ -100,6 +101,8 @@ public class ProfileFragment extends Fragment {
             int descIndex = cursor.getColumnIndexOrThrow("description");
             int typeIndex = cursor.getColumnIndexOrThrow("type");
             int emailIndex = cursor.getColumnIndexOrThrow("user_email");
+            int nameIndex = cursor.getColumnIndexOrThrow("user_name");
+            int imageIndex = cursor.getColumnIndexOrThrow("image_path");
             int latIndex = cursor.getColumnIndexOrThrow("latitude");
             int lonIndex = cursor.getColumnIndexOrThrow("longitude");
 
@@ -113,6 +116,8 @@ public class ProfileFragment extends Fragment {
                         cursor.getString(descIndex),
                         cursor.getString(typeIndex),
                         cursor.getString(emailIndex),
+                        cursor.getString(nameIndex),
+                        cursor.getString(imageIndex),
                         cursor.getDouble(latIndex),
                         cursor.getDouble(lonIndex)
                 );
@@ -120,6 +125,15 @@ public class ProfileFragment extends Fragment {
             } while (cursor.moveToNext());
             cursor.close();
         }
+        
+        if (userReports.isEmpty()) {
+            tvEmptyMessage.setVisibility(View.VISIBLE);
+            profileHistoryRecyclerView.setVisibility(View.GONE);
+        } else {
+            tvEmptyMessage.setVisibility(View.GONE);
+            profileHistoryRecyclerView.setVisibility(View.VISIBLE);
+        }
+
         adapter.notifyDataSetChanged();
     }
 }

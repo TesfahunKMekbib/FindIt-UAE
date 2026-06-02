@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -18,6 +19,7 @@ public class FoundFragment extends Fragment {
     private ReportAdapter adapter;
     private ArrayList<ReportModel> foundList;
     private DatabaseHelper dbHelper;
+    private TextView tvEmptyMessage;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -26,6 +28,7 @@ public class FoundFragment extends Fragment {
 
         dbHelper = new DatabaseHelper(getContext());
         itemsRecyclerView = view.findViewById(R.id.itemsRecyclerView);
+        tvEmptyMessage = view.findViewById(R.id.tvEmptyMessage);
         
         foundList = new ArrayList<>();
         adapter = new ReportAdapter(getContext(), foundList);
@@ -56,6 +59,8 @@ public class FoundFragment extends Fragment {
             int descIndex = cursor.getColumnIndexOrThrow("description");
             int typeIndex = cursor.getColumnIndexOrThrow("type");
             int emailIndex = cursor.getColumnIndexOrThrow("user_email");
+            int nameIndex = cursor.getColumnIndexOrThrow("user_name");
+            int imageIndex = cursor.getColumnIndexOrThrow("image_path");
             int latIndex = cursor.getColumnIndexOrThrow("latitude");
             int lonIndex = cursor.getColumnIndexOrThrow("longitude");
 
@@ -69,6 +74,8 @@ public class FoundFragment extends Fragment {
                         cursor.getString(descIndex),
                         cursor.getString(typeIndex),
                         cursor.getString(emailIndex),
+                        cursor.getString(nameIndex),
+                        cursor.getString(imageIndex),
                         cursor.getDouble(latIndex),
                         cursor.getDouble(lonIndex)
                 );
@@ -76,6 +83,15 @@ public class FoundFragment extends Fragment {
             } while (cursor.moveToNext());
             cursor.close();
         }
+        
+        if (foundList.isEmpty()) {
+            tvEmptyMessage.setVisibility(View.VISIBLE);
+            itemsRecyclerView.setVisibility(View.GONE);
+        } else {
+            tvEmptyMessage.setVisibility(View.GONE);
+            itemsRecyclerView.setVisibility(View.VISIBLE);
+        }
+
         adapter.notifyDataSetChanged();
     }
 

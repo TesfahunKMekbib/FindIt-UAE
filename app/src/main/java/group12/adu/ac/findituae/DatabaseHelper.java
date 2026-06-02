@@ -9,7 +9,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "FindItUAE.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
 
     // Users table
     private static final String TABLE_USERS = "users";
@@ -29,6 +29,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String COLUMN_REPORT_DESCRIPTION = "description";
     private static final String COLUMN_REPORT_TYPE = "type"; // LOST or FOUND
     private static final String COLUMN_REPORT_USER_EMAIL = "user_email";
+    private static final String COLUMN_REPORT_USER_NAME = "user_name";
+    private static final String COLUMN_REPORT_IMAGE = "image_path";
     private static final String COLUMN_REPORT_LATITUDE = "latitude";
     private static final String COLUMN_REPORT_LONGITUDE = "longitude";
 
@@ -55,6 +57,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COLUMN_REPORT_DESCRIPTION + " TEXT,"
                 + COLUMN_REPORT_TYPE + " TEXT,"
                 + COLUMN_REPORT_USER_EMAIL + " TEXT,"
+                + COLUMN_REPORT_USER_NAME + " TEXT,"
+                + COLUMN_REPORT_IMAGE + " TEXT,"
                 + COLUMN_REPORT_LATITUDE + " REAL,"
                 + COLUMN_REPORT_LONGITUDE + " REAL" + ")";
         db.execSQL(CREATE_REPORTS_TABLE);
@@ -120,7 +124,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     // Report Operations
-    public boolean addReport(String title, String category, String location, String date, String description, String type, String userEmail, double latitude, double longitude) {
+    public boolean addReport(String title, String category, String location, String date, String description, String type, String userEmail, String userName, String imagePath, double latitude, double longitude) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(COLUMN_REPORT_TITLE, title);
@@ -130,6 +134,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COLUMN_REPORT_DESCRIPTION, description);
         values.put(COLUMN_REPORT_TYPE, type);
         values.put(COLUMN_REPORT_USER_EMAIL, userEmail);
+        values.put(COLUMN_REPORT_USER_NAME, userName);
+        values.put(COLUMN_REPORT_IMAGE, imagePath);
         values.put(COLUMN_REPORT_LATITUDE, latitude);
         values.put(COLUMN_REPORT_LONGITUDE, longitude);
 

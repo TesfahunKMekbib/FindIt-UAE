@@ -13,6 +13,15 @@
         android:text="Found Items"
         android:layout_marginBottom="16dp"/>
 
+    <TextView
+        android:id="@+id/tvEmptyMessage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:text="No found items yet."
+        android:visibility="gone"
+        style="@style/SubsectionText"/>
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/itemsRecyclerView"
         android:layout_width="match_parent"
