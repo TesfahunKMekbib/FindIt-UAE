@@ -136,6 +136,18 @@ public class Details extends AppCompatActivity implements OnMapReadyCallback {
     private void showActionMenu(View v) {
         PopupMenu popupMenu = new PopupMenu(this, v);
         popupMenu.getMenuInflater().inflate(R.menu.item_details_menu, popupMenu.getMenu());
+
+        // Logic to hide claim/returned options if reporter is the current user
+        String reporterEmail = getIntent().getStringExtra("reporter");
+        boolean isCurrentUserReporter = sessionManager.getUserEmail().equals(reporterEmail);
+        
+        if (isCurrentUserReporter) {
+            popupMenu.getMenu().findItem(R.id.action_claim).setVisible(false);
+        } else {
+            // Only the reporter should be able to mark as "Passed to Owner/Returned"
+            popupMenu.getMenu().findItem(R.id.action_passed_to_owner).setVisible(false);
+        }
+
         popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
             @Override
             public boolean onMenuItemClick(MenuItem item) {

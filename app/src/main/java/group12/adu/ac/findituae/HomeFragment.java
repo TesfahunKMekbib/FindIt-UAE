@@ -64,7 +64,7 @@ public class HomeFragment extends Fragment {
         cardClaimed.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                navigateToFragment(new ClaimedFragment(), R.id.nav_found); // Use found nav item or add new one
+                navigateToFragment(new ClaimedFragment(), R.id.nav_claimed);
             }
         });
 

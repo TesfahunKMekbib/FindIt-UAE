@@ -37,6 +37,8 @@ public class MainActivity extends AppCompatActivity {
                     selectedFragment = new LostFragment();
                 } else if (id == R.id.nav_found) {
                     selectedFragment = new FoundFragment();
+                } else if (id == R.id.nav_claimed) {
+                    selectedFragment = new ClaimedFragment();
                 } else if (id == R.id.nav_profile) {
                     selectedFragment = new ProfileFragment();
                 }
