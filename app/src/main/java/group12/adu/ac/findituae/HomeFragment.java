@@ -109,17 +109,20 @@ public class HomeFragment extends Fragment {
     }
 
     private void filter(String text) {
+        if (allRecentItems == null) return;
         ArrayList<ReportModel> filteredList = new ArrayList<>();
         if (text.isEmpty()) {
             filteredList.addAll(allRecentItems);
         } else {
             for (ReportModel item : allRecentItems) {
-                if (item.getTitle().toLowerCase().contains(text.toLowerCase())) {
+                if (item.getTitle() != null && item.getTitle().toLowerCase().contains(text.toLowerCase())) {
                     filteredList.add(item);
                 }
             }
         }
-        adapter.filterList(filteredList);
+        if (adapter != null) {
+            adapter.filterList(filteredList);
+        }
     }
 
     private void navigateToFragment(Fragment fragment, int navItemId) {

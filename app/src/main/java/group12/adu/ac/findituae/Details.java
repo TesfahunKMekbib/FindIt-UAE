@@ -78,7 +78,11 @@ public class Details extends AppCompatActivity implements OnMapReadyCallback {
             // Show image if available
             String imagePath = intent.getStringExtra("imagePath");
             if (imagePath != null && !imagePath.isEmpty()) {
-                detailImage.setImageURI(android.net.Uri.parse(imagePath));
+                if (imagePath.startsWith("/")) {
+                    detailImage.setImageURI(android.net.Uri.fromFile(new java.io.File(imagePath)));
+                } else {
+                    detailImage.setImageURI(android.net.Uri.parse(imagePath));
+                }
             }
 
             // Show map if coordinates are valid

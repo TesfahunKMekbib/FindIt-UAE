@@ -1,8 +1,10 @@
 package group12.adu.ac.findituae;
 
+import android.Manifest;
 import android.app.DatePickerDialog;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.location.Address;
 import android.location.Geocoder;
 import android.net.Uri;
@@ -12,21 +14,27 @@ import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
-import android.widget.DatePicker;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 public class Report extends AppCompatActivity {
 
@@ -45,6 +53,7 @@ public class Report extends AppCompatActivity {
 
     private static final int PICK_IMAGE_REQUEST = 200;
     private static final int CAPTURE_IMAGE_REQUEST = 300;
+    private static final int CAMERA_PERMISSION_CODE = 101;
     private Uri cameraImageUri;
 
     @Override
@@ -153,12 +162,32 @@ public class Report extends AppCompatActivity {
         builder.setTitle("Add Photo");
         builder.setItems(options, (dialog, which) -> {
             if (which == 0) {
-                openCamera();
+                checkCameraPermissionAndOpen();
             } else {
                 openGallery();
             }
         });
         builder.show();
+    }
+
+    private void checkCameraPermissionAndOpen() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, CAMERA_PERMISSION_CODE);
+        } else {
+            openCamera();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == CAMERA_PERMISSION_CODE) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                openCamera();
+            } else {
+                Toast.makeText(this, "Camera permission is required to take photos", Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 
     private void openCamera() {
@@ -184,14 +213,11 @@ public class Report extends AppCompatActivity {
         int day = c.get(Calendar.DAY_OF_MONTH);
 
         DatePickerDialog datePickerDialog = new DatePickerDialog(this,
-                new DatePickerDialog.OnDateSetListener() {
-                    @Override
-                    public void onDateSet(DatePicker view, int year, int monthOfYear, int dayOfMonth) {
-                        String selectedDate = dayOfMonth + "/" + (monthOfYear + 1) + "/" + year;
-                        etDate.setText(selectedDate);
-                    }
+                (view, year1, monthOfYear, dayOfMonth) -> {
+                    String selectedDate = dayOfMonth + "/" + (monthOfYear + 1) + "/" + year1;
+                    etDate.setText(selectedDate);
                 }, year, month, day);
-        
+
         // Restrict to not in the future
         datePickerDialog.getDatePicker().setMaxDate(System.currentTimeMillis());
         datePickerDialog.show();
@@ -203,7 +229,7 @@ public class Report extends AppCompatActivity {
         if (requestCode == 100 && resultCode == RESULT_OK && data != null) {
             selectedLatitude = data.getDoubleExtra("latitude", 0.0);
             selectedLongitude = data.getDoubleExtra("longitude", 0.0);
-            
+
             // Try to get address name
             Geocoder geocoder = new Geocoder(this, Locale.getDefault());
             try {
@@ -220,23 +246,50 @@ public class Report extends AppCompatActivity {
         } else if (requestCode == PICK_IMAGE_REQUEST && resultCode == RESULT_OK && data != null) {
             Uri imageUri = data.getData();
             if (imageUri != null) {
-                selectedImageUri = imageUri.toString();
-                displaySelectedImage(imageUri);
+                String localPath = saveImageLocally(imageUri);
+                if (localPath != null) {
+                    selectedImageUri = localPath;
+                    ivSelectedPhoto.setImageURI(Uri.fromFile(new File(localPath)));
+                    ivSelectedPhoto.setVisibility(View.VISIBLE);
+                    photoPlaceholder.setVisibility(View.GONE);
+                }
             }
         } else if (requestCode == CAPTURE_IMAGE_REQUEST && resultCode == RESULT_OK) {
             if (cameraImageUri != null) {
-                selectedImageUri = cameraImageUri.toString();
-                displaySelectedImage(cameraImageUri);
+                String localPath = saveImageLocally(cameraImageUri);
+                if (localPath != null) {
+                    selectedImageUri = localPath;
+                    ivSelectedPhoto.setImageURI(Uri.fromFile(new File(localPath)));
+                    ivSelectedPhoto.setVisibility(View.VISIBLE);
+                    photoPlaceholder.setVisibility(View.GONE);
+                }
             }
         }
     }
 
-    private void displaySelectedImage(Uri uri) {
-        ivSelectedPhoto.setImageURI(uri);
-        ivSelectedPhoto.setVisibility(View.VISIBLE);
-        photoPlaceholder.setVisibility(View.GONE);
-    }
+    private String saveImageLocally(Uri imageUri) {
+        try {
+            InputStream inputStream = getContentResolver().openInputStream(imageUri);
+            if (inputStream == null) return null;
 
+            File file = new File(getFilesDir(), UUID.randomUUID().toString() + ".jpg");
+            FileOutputStream outputStream = new FileOutputStream(file);
+
+            byte[] buffer = new byte[1024];
+            int bytesRead;
+            while ((bytesRead = inputStream.read(buffer)) != -1) {
+                outputStream.write(buffer, 0, bytesRead);
+            }
+
+            outputStream.close();
+            inputStream.close();
+
+            return file.getAbsolutePath();
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
 
     private void updateToggleUI(String type) {
         if ("LOST".equals(type)) {
