@@ -22,7 +22,6 @@ public class MainActivity extends AppCompatActivity {
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
         FloatingActionButton fab = findViewById(R.id.fab);
 
-        // Set default fragment
         getSupportFragmentManager().beginTransaction().replace(R.id.container, new HomeFragment()).commit();
 
         bottomNav.setOnItemSelectedListener(new BottomNavigationView.OnItemSelectedListener() {
@@ -51,7 +50,6 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // Floating Action Button to add a new report
         fab.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

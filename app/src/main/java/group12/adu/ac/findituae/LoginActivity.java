@@ -23,17 +23,14 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        // Initialize helpers
         dbHelper = new DatabaseHelper(this);
         sessionManager = new SessionManager(this);
 
-        // Link XML components
         etLoginEmail = findViewById(R.id.etLoginEmail);
         etLoginPassword = findViewById(R.id.etLoginPassword);
         btnLogin = findViewById(R.id.btnLogin);
         tvGoToRegister = findViewById(R.id.tvGoToRegister);
 
-        // Handle Login button click
         btnLogin.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -47,10 +44,8 @@ public class LoginActivity extends AppCompatActivity {
                 } else {
                     boolean isValid = dbHelper.checkUser(email, password);
                     if (isValid) {
-                        // Get user name from database
                         String name = dbHelper.getUserName(email);
                         
-                        // Create session
                         sessionManager.createLoginSession(name, email);
                         
                         Toast.makeText(LoginActivity.this, "Login Successful", Toast.LENGTH_SHORT).show();
@@ -65,7 +60,6 @@ public class LoginActivity extends AppCompatActivity {
         });
 
 
-        // Go to Register screen
         tvGoToRegister.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

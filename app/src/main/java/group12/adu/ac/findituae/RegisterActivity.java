@@ -68,7 +68,7 @@ public class RegisterActivity extends AppCompatActivity {
         tvGoToLogin.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                finish(); // Simply closes this activity and returns to Login
+                finish();
             }
         });
     }

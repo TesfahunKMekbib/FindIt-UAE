@@ -40,7 +40,6 @@ public class Details extends AppCompatActivity implements OnMapReadyCallback {
 
         dbHelper = new DatabaseHelper(this);
 
-        // Initialize UI components
         detailTitle = findViewById(R.id.detailTitle);
         detailCategory = findViewById(R.id.detailCategory);
         detailLocation = findViewById(R.id.detailLocation);
@@ -56,7 +55,6 @@ public class Details extends AppCompatActivity implements OnMapReadyCallback {
         btnActionMenu = findViewById(R.id.btnActionMenu);
         sessionManager = new SessionManager(this);
 
-        // Get data from Intent
         final Intent intent = getIntent();
         if (intent != null) {
             currentReportId = intent.getIntExtra("reportId", -1);
@@ -71,12 +69,10 @@ public class Details extends AppCompatActivity implements OnMapReadyCallback {
             longitude = intent.getDoubleExtra("longitude", 0.0);
             String reporterEmail = intent.getStringExtra("reporter");
 
-            // Hide Call button if it's the current user's report
             if (sessionManager.getUserEmail().equals(reporterEmail)) {
                 btnCall.setVisibility(View.GONE);
             }
 
-            // Show image if available
             String imagePath = intent.getStringExtra("imagePath");
             if (imagePath != null && !imagePath.isEmpty()) {
                 if (imagePath.startsWith("/")) {
@@ -86,7 +82,6 @@ public class Details extends AppCompatActivity implements OnMapReadyCallback {
                 }
             }
 
-            // Show map if coordinates are valid
             if (latitude != 0.0 && longitude != 0.0) {
                 cardMap.setVisibility(View.VISIBLE);
                 SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager()
@@ -96,13 +91,9 @@ public class Details extends AppCompatActivity implements OnMapReadyCallback {
                 }
             }
 
-            // Set badge color based on type
             updateStatusUI(intent.getStringExtra("type"));
         }
 
-
-
-        // Back button click
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -110,7 +101,6 @@ public class Details extends AppCompatActivity implements OnMapReadyCallback {
             }
         });
 
-        // Call button click
         btnCall.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -129,7 +119,6 @@ public class Details extends AppCompatActivity implements OnMapReadyCallback {
         });
 
 
-        // Action menu click
         btnActionMenu.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -142,14 +131,12 @@ public class Details extends AppCompatActivity implements OnMapReadyCallback {
         PopupMenu popupMenu = new PopupMenu(this, v);
         popupMenu.getMenuInflater().inflate(R.menu.item_details_menu, popupMenu.getMenu());
 
-        // Logic to hide claim/returned options if reporter is the current user
         String reporterEmail = getIntent().getStringExtra("reporter");
         boolean isCurrentUserReporter = sessionManager.getUserEmail().equals(reporterEmail);
         
         if (isCurrentUserReporter) {
             popupMenu.getMenu().findItem(R.id.action_claim).setVisible(false);
         } else {
-            // Only the reporter should be able to mark as "Passed to Owner/Returned"
             popupMenu.getMenu().findItem(R.id.action_passed_to_owner).setVisible(false);
         }
 

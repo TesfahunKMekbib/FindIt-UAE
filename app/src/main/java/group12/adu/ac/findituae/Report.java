@@ -44,7 +44,7 @@ public class Report extends AppCompatActivity {
     private AutoCompleteTextView autoCompleteCategory;
     private ImageView ivSelectedPhoto;
     private View photoPlaceholder;
-    private String selectedType = "FOUND"; // Default
+    private String selectedType = "FOUND";
     private DatabaseHelper dbHelper;
     private SessionManager sessionManager;
     private String selectedImageUri = null;
@@ -64,7 +64,6 @@ public class Report extends AppCompatActivity {
         dbHelper = new DatabaseHelper(this);
         sessionManager = new SessionManager(this);
 
-        // Link components
         btnTypeLost = findViewById(R.id.lostReportBtn);
         btnTypeFound = findViewById(R.id.foundReportBtn);
         btnSubmitReport = findViewById(R.id.btnSubmitReport);
@@ -78,7 +77,6 @@ public class Report extends AppCompatActivity {
         ivSelectedPhoto = findViewById(R.id.ivSelectedPhoto);
         photoPlaceholder = findViewById(R.id.photoPlaceholder);
 
-        // Photo upload click
         cardAddPhoto.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -86,7 +84,6 @@ public class Report extends AppCompatActivity {
             }
         });
 
-        // Map picker icon click
         locationInputLayout.setEndIconOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -95,7 +92,6 @@ public class Report extends AppCompatActivity {
             }
         });
 
-        // Date picker logic
         etDate.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -103,15 +99,12 @@ public class Report extends AppCompatActivity {
             }
         });
 
-        // Setup Category Dropdown
         String[] categories = {"Electronics", "Pets", "Documents", "Personal Items", "Others"};
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, categories);
         autoCompleteCategory.setAdapter(adapter);
 
-        // Set default UI state
         updateToggleUI("FOUND");
 
-        // Handle Type Selection
         btnTypeLost.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -129,7 +122,6 @@ public class Report extends AppCompatActivity {
         });
 
 
-        // Handle Submit
         btnSubmitReport.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -218,7 +210,6 @@ public class Report extends AppCompatActivity {
                     etDate.setText(selectedDate);
                 }, year, month, day);
 
-        // Restrict to not in the future
         datePickerDialog.getDatePicker().setMaxDate(System.currentTimeMillis());
         datePickerDialog.show();
     }
@@ -230,7 +221,6 @@ public class Report extends AppCompatActivity {
             selectedLatitude = data.getDoubleExtra("latitude", 0.0);
             selectedLongitude = data.getDoubleExtra("longitude", 0.0);
 
-            // Try to get address name
             Geocoder geocoder = new Geocoder(this, Locale.getDefault());
             try {
                 List<Address> addresses = geocoder.getFromLocation(selectedLatitude, selectedLongitude, 1);

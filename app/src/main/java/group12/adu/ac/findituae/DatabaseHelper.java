@@ -11,7 +11,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String DATABASE_NAME = "FindItUAE.db";
     private static final int DATABASE_VERSION = 2;
 
-    // Users table
     private static final String TABLE_USERS = "users";
     private static final String COLUMN_USER_ID = "id";
     private static final String COLUMN_USER_NAME = "name";
@@ -19,7 +18,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String COLUMN_USER_PHONE = "phone";
     private static final String COLUMN_USER_PASSWORD = "password";
 
-    // Reports table
     private static final String TABLE_REPORTS = "reports";
     private static final String COLUMN_REPORT_ID = "id";
     private static final String COLUMN_REPORT_TITLE = "title";
@@ -27,7 +25,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String COLUMN_REPORT_LOCATION = "location";
     private static final String COLUMN_REPORT_DATE = "date";
     private static final String COLUMN_REPORT_DESCRIPTION = "description";
-    private static final String COLUMN_REPORT_TYPE = "type"; // LOST or FOUND
+    private static final String COLUMN_REPORT_TYPE = "type";
     private static final String COLUMN_REPORT_USER_EMAIL = "user_email";
     private static final String COLUMN_REPORT_USER_NAME = "user_name";
     private static final String COLUMN_REPORT_IMAGE = "image_path";
@@ -72,7 +70,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         onCreate(db);
     }
 
-    // User Operations
     public boolean registerUser(String name, String email, String phone, String password) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
@@ -123,7 +120,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return phone;
     }
 
-    // Report Operations
     public boolean addReport(String title, String category, String location, String date, String description, String type, String userEmail, String userName, String imagePath, double latitude, double longitude) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
