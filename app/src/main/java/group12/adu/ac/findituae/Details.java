@@ -11,6 +11,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
@@ -160,7 +161,7 @@ public class Details extends AppCompatActivity implements OnMapReadyCallback {
                     if (currentReportId != -1) {
                         dbHelper.updateReportType(currentReportId, "CLAIMED");
                         detailStatusBadge.setText("CLAIMED");
-                        detailStatusBadge.setBackgroundColor(getResources().getColor(R.color.uae_black));
+                        detailStatusBadge.setBackgroundColor(ContextCompat.getColor(Details.this, R.color.uae_black));
                         Toast.makeText(Details.this, "Item claimed!", Toast.LENGTH_SHORT).show();
                     }
                     return true;
@@ -171,7 +172,7 @@ public class Details extends AppCompatActivity implements OnMapReadyCallback {
                     if (currentReportId != -1) {
                         dbHelper.updateReportType(currentReportId, "RETURNED");
                         detailStatusBadge.setText("RETURNED");
-                        detailStatusBadge.setBackgroundColor(getResources().getColor(R.color.uae_green));
+                        detailStatusBadge.setBackgroundColor(ContextCompat.getColor(Details.this, R.color.uae_green));
                         Toast.makeText(Details.this, "Marked as returned", Toast.LENGTH_SHORT).show();
                     }
                     return true;
@@ -205,11 +206,11 @@ public class Details extends AppCompatActivity implements OnMapReadyCallback {
 
         detailStatusBadge.setText(type);
         if ("FOUND".equals(type)) {
-            detailStatusBadge.setBackgroundColor(getResources().getColor(R.color.uae_green));
+            detailStatusBadge.setBackgroundColor(ContextCompat.getColor(this, R.color.uae_green));
         } else if ("LOST".equals(type)) {
-            detailStatusBadge.setBackgroundColor(getResources().getColor(R.color.uae_red));
+            detailStatusBadge.setBackgroundColor(ContextCompat.getColor(this, R.color.uae_red));
         } else {
-            detailStatusBadge.setBackgroundColor(getResources().getColor(R.color.uae_black));
+            detailStatusBadge.setBackgroundColor(ContextCompat.getColor(this, R.color.uae_black));
         }
     }
 }
