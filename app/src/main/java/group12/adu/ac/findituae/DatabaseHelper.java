@@ -139,7 +139,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return result != -1;
     }
 
-
     public Cursor getAllReports() {
         SQLiteDatabase db = this.getReadableDatabase();
         return db.rawQuery("SELECT * FROM " + TABLE_REPORTS + " ORDER BY " + COLUMN_REPORT_ID + " DESC", null);
