@@ -50,7 +50,7 @@ public class MapPickerActivity extends AppCompatActivity implements OnMapReadyCa
     public void onMapReady(@NonNull GoogleMap googleMap) {
         mMap = googleMap;
 
-        // Default location (UAE)
+        // Default location
         LatLng uae = new LatLng(24.4539, 54.3773);
         mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(uae, 10));
 
